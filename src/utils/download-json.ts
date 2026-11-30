@@ -13,7 +13,9 @@ function downloadJson(filename: string, data: any) {
     .replace(/(\.json)?$/, '.json');
   link.click();
 
-  URL.revokeObjectURL(link.href);
+  // Revoking synchronously can cancel the download before it starts (Safari).
+  const url = link.href;
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 export { downloadJson };
