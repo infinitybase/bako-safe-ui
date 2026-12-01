@@ -11,6 +11,7 @@ import memoize from 'lodash.memoize';
 
 import { api } from '@/config/api';
 import { ITransaction } from '@/modules/core/hooks/bakosafe/utils/types';
+import { downloadJson } from '@/utils/download-json';
 
 import {
   createTxCostHash,
@@ -111,6 +112,14 @@ export class TransactionService {
       payload,
     );
     return data;
+  }
+
+  // The route requires auth, so it can't be a plain <a href>. Download the
+  // fetched JSON instead of opening a tab: a tab opened before the request and
+  // navigated after it depends on each browser's popup blocker.
+  static async openAdvancedDetails(id: string) {
+    const { data } = await api.get(`/transaction/${id}/advanced-details`);
+    downloadJson(`transaction-${id}-advanced-details`, data);
   }
 
   static async getTransactionsPagination(params: GetTransactionParams) {
